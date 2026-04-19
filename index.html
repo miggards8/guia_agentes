@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentes de IA con LangChain — Guía Completa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Guía de Agentes LangChain - Estilo compartido
+   Dark mode tech, sidebar fija, tipografía de referencia técnica
+   ============================================================ */
+
+:root {
+  --bg-0: #0a0d10;
+  --bg-1: #0f1317;
+  --bg-2: #161b21;
+  --bg-3: #1d232b;
+  --bg-sidebar: #0c1013;
+  --border: #2a323c;
+  --border-soft: #1f262e;
+  --text: #e4e7eb;
+  --text-dim: #9aa3ad;
+  --text-faint: #6b7581;
+  --accent: #7dd3a4;
+  --accent-alt: #f4b860;
+  --accent-danger: #ef6b73;
+  --accent-blue: #7fb3e0;
+  --accent-purple: #c792ea;
+  --code-bg: #0d1114;
+  --code-border: #1f262e;
+
+  --sidebar-width: 280px;
+  --toc-width: 220px;
+  --content-max: 780px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   LAYOUT PRINCIPAL
+   ============================================================ */
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr var(--toc-width);
+  min-height: 100vh;
+}
+
+@media (max-width: 1200px) {
+  .layout { grid-template-columns: var(--sidebar-width) 1fr; }
+  .page-toc { display: none; }
+}
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 32px 24px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.sidebar-brand .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.sidebar-brand a {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.2;
+  display: block;
+}
+
+.sidebar-brand a em { font-style: italic; color: var(--accent); }
+
+.sidebar-section {
+  margin-bottom: 28px;
+}
+
+.sidebar-section h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.sidebar ul { list-style: none; }
+
+.sidebar ul li { margin-bottom: 2px; }
+
+.sidebar ul li a {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  text-decoration: none;
+  border-radius: 3px;
+  border-left: 2px solid transparent;
+  transition: all 0.12s;
+  line-height: 1.4;
+}
+
+.sidebar ul li a:hover {
+  color: var(--text);
+  background: var(--bg-2);
+}
+
+.sidebar ul li a.active {
+  color: var(--accent);
+  background: var(--bg-2);
+  border-left-color: var(--accent);
+}
+
+.sidebar ul li a .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  min-width: 22px;
+  flex-shrink: 0;
+}
+
+.sidebar ul li a.active .num { color: var(--accent); }
+
+/* ============================================================
+   CONTENIDO PRINCIPAL
+   ============================================================ */
+
+.content {
+  padding: 56px 64px 120px;
+  max-width: calc(var(--content-max) + 128px);
+  min-width: 0;
+}
+
+@media (max-width: 820px) {
+  .content { padding: 32px 24px 80px; }
+}
+
+.breadcrumb {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 24px;
+}
+
+.breadcrumb a {
+  color: var(--text-faint);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb .sep { margin: 0 10px; color: var(--border); }
+.breadcrumb .current { color: var(--text-dim); }
+
+.page-header {
+  padding-bottom: 28px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.page-header .cap-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.page-header h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: clamp(30px, 4.5vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin-bottom: 14px;
+}
+
+.page-header .lede {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--text-dim);
+  font-weight: 300;
+  max-width: 640px;
+  line-height: 1.5;
+}
+
+.content h2 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 56px;
+  margin-bottom: 18px;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 20px;
+}
+
+.content h2::before {
+  content: '§ ';
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+.content h3 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 36px;
+  margin-bottom: 12px;
+  color: var(--text);
+  scroll-margin-top: 20px;
+}
+
+.content h4 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 10px;
+  color: var(--accent-alt);
+  letter-spacing: 0.02em;
+}
+
+.content p {
+  margin-bottom: 14px;
+  color: var(--text);
+}
+
+.content p strong { color: var(--text); font-weight: 600; }
+
+.content ul, .content ol {
+  margin: 10px 0 18px 0;
+  padding-left: 22px;
+}
+.content ul li, .content ol li {
+  margin-bottom: 6px;
+  color: var(--text-dim);
+}
+.content ul li::marker { color: var(--accent); }
+.content ol li::marker { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+.content a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(125, 211, 164, 0.5);
+  transition: border-color 0.15s;
+}
+.content a:hover { border-bottom-color: var(--accent); }
+
+/* ============================================================
+   BLOQUES DE CÓDIGO
+   ============================================================ */
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-left: 3px solid var(--accent);
+  padding: 16px 20px;
+  overflow-x: auto;
+  margin: 14px 0 20px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  position: relative;
+  border-radius: 2px;
+}
+
+pre::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 9.5px;
+  color: var(--text-faint);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+  background: var(--bg-2);
+  padding: 1px 6px;
+  border-radius: 2px;
+  color: var(--accent);
+  border: 1px solid var(--border-soft);
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font-size: inherit;
+  border: none;
+}
+
+/* Sintaxis */
+.kw   { color: #c792ea; }          /* keywords: from, import, def, class, return, if, else */
+.str  { color: var(--accent); }    /* strings */
+.cmt  { color: var(--text-faint); font-style: italic; }
+.fn   { color: var(--accent-blue); }
+.num  { color: var(--accent-alt); }
+.cls  { color: var(--accent-alt); }
+.dec  { color: var(--accent-purple); } /* decoradores */
+.op   { color: var(--text-dim); }
+
+/* ============================================================
+   CALLOUTS
+   ============================================================ */
+
+.callout {
+  background: var(--bg-1);
+  border-left: 3px solid var(--accent-alt);
+  padding: 14px 18px;
+  margin: 18px 0;
+  font-size: 14px;
+  border-radius: 0 3px 3px 0;
+}
+
+.callout .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-alt);
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.callout p:last-child { margin-bottom: 0; }
+
+.callout.warning { border-left-color: var(--accent-danger); }
+.callout.warning .label { color: var(--accent-danger); }
+
+.callout.tip { border-left-color: var(--accent); }
+.callout.tip .label { color: var(--accent); }
+
+.callout.info { border-left-color: var(--accent-blue); }
+.callout.info .label { color: var(--accent-blue); }
+
+/* ============================================================
+   TABLAS
+   ============================================================ */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 22px 0;
+  font-size: 13.5px;
+}
+
+table th {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  font-weight: 600;
+  background: var(--bg-1);
+}
+
+table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-dim);
+  vertical-align: top;
+}
+
+table td:first-child { color: var(--text); font-weight: 500; }
+
+table code { font-size: 12px; }
+
+/* ============================================================
+   DIAGRAMAS
+   ============================================================ */
+
+.diagram {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  padding: 18px 22px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-dim);
+  margin: 18px 0;
+  white-space: pre;
+  overflow-x: auto;
+  border-radius: 2px;
+}
+
+.diagram .hl { color: var(--accent); font-weight: 600; }
+.diagram .warn { color: var(--accent-danger); }
+.diagram .alt { color: var(--accent-alt); }
+
+/* ============================================================
+   API REFERENCE BOX
+   ============================================================ */
+
+.api-ref {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 18px 22px;
+  margin: 18px 0 22px 0;
+}
+
+.api-ref .api-signature {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+  line-height: 1.5;
+}
+
+.api-ref .api-signature .fn { color: var(--accent-blue); font-weight: 600; }
+.api-ref .api-signature .kw { color: var(--accent-purple); }
+
+.api-ref dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 13.5px; }
+.api-ref dt {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent-alt);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding-top: 2px;
+}
+.api-ref dd { color: var(--text-dim); margin-bottom: 4px; }
+.api-ref dd code { font-size: 12px; }
+
+/* ============================================================
+   PAGE TOC (derecha)
+   ============================================================ */
+
+.page-toc {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 56px 24px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-soft);
+}
+
+.page-toc h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+
+.page-toc ul { list-style: none; }
+
+.page-toc ul li { margin-bottom: 6px; }
+
+.page-toc ul li a {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  text-decoration: none;
+  display: block;
+  padding: 3px 0;
+  border-left: 2px solid transparent;
+  padding-left: 10px;
+  transition: all 0.15s;
+  line-height: 1.4;
+}
+
+.page-toc ul li a:hover,
+.page-toc ul li a.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+.page-toc ul ul { margin-top: 4px; margin-left: 10px; }
+.page-toc ul ul li a { font-size: 12px; color: var(--text-faint); }
+
+/* ============================================================
+   NAVEGACIÓN ENTRE CAPÍTULOS (abajo)
+   ============================================================ */
+
+.chapter-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 72px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.chapter-nav a {
+  display: block;
+  padding: 16px 20px;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: all 0.15s;
+}
+
+.chapter-nav a:hover {
+  border-color: var(--accent);
+  background: var(--bg-2);
+}
+
+.chapter-nav a .dir {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.chapter-nav a .title {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.chapter-nav a.next { text-align: right; }
+.chapter-nav a.prev:only-child { grid-column: 1; }
+.chapter-nav a.next:only-child { grid-column: 2; }
+
+/* ============================================================
+   INDEX PAGE
+   ============================================================ */
+
+.index-hero {
+  padding: 40px 0 60px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.index-hero .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+  display: block;
+}
+
+.index-hero h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: clamp(36px, 5vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+.index-hero h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
+
+.index-hero .lede {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  color: var(--text-dim);
+  line-height: 1.55;
+  max-width: 620px;
+  font-weight: 300;
+}
+
+.index-hero .meta {
+  margin-top: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.chapter-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  padding: 20px 22px;
+  text-decoration: none;
+  transition: all 0.15s;
+  border-radius: 3px;
+  display: block;
+}
+
+.chapter-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-2);
+  transform: translateY(-1px);
+}
+
+.chapter-card .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.chapter-card h3 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+.chapter-card p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.route-box {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  margin: 24px 0;
+  border-radius: 3px;
+  border-left: 3px solid var(--accent-blue);
+}
+
+.route-box h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-blue);
+  margin-bottom: 12px;
+  margin-top: 0;
+}
+
+.route-box .route {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.route-box .route .step {
+  color: var(--accent);
+}
+
+.route-box .route .arrow {
+  color: var(--text-faint);
+  margin: 0 4px;
+}
+
+
+/* === SPA navigation overrides === */
+.sidebar ul li a.active {
+  color: var(--accent);
+  background: var(--bg-2);
+  border-left-color: var(--accent);
+}
+.sidebar ul li a.active .num { color: var(--accent); }
+
+.chapter-section { scroll-margin-top: 20px; }
+
+/* Index page specific */
+.index-section .index-hero {
+  padding: 40px 0 60px;
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.index-section .index-hero .tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+  display: block;
+}
+
+.index-section .index-hero h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: clamp(36px, 5vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+.index-section .index-hero h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
+
+.index-section .index-hero .lede {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  color: var(--text-dim);
+  line-height: 1.55;
+  max-width: 620px;
+  font-weight: 300;
+}
+
+.index-section .index-hero .meta {
+  margin-top: 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.chapter-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  padding: 20px 22px;
+  text-decoration: none;
+  transition: all 0.15s;
+  border-radius: 3px;
+  display: block;
+}
+
+.chapter-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-2);
+  transform: translateY(-1px);
+}
+
+.chapter-card .num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.chapter-card h3 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+.chapter-card p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.route-box {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  margin: 24px 0;
+  border-radius: 3px;
+  border-left: 3px solid var(--accent-blue);
+}
+
+.route-box h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-blue);
+  margin-bottom: 12px;
+  margin-top: 0;
+}
+
+.route-box .route {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.route-box .route .step { color: var(--accent); }
+.route-box .route .arrow { color: var(--text-faint); margin: 0 4px; }
+
+/* Hide page-toc in single file mode */
+.page-toc { display: none; }
+.layout { grid-template-columns: var(--sidebar-width) 1fr; }
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { 
+    display: none; 
+    position: fixed;
+    top: 0; left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 999;
+  }
+  .sidebar.open { display: block; }
+  .mobile-toggle {
+    display: block;
+    position: fixed;
+    top: 12px; left: 12px;
+    z-index: 1000;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+}
+
+.mobile-toggle { display: none; }
+</style>
+</head>
+<body>
+
+<button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Menú</button>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <span class="tag">// DOCS</span>
+    <a href="#" onclick="showIndex();return false;">Agentes IA<br><em>LangChain</em></a>
+  </div>
+
+  <nav class="sidebar-section">
+    <h3>Capítulos</h3>
+    <ul>
+      <li><a href="#" data-ch="01" onclick="showCh('01');return false;"><span class="num">01</span><span>Setup y primer contacto</span></a></li>
+      <li><a href="#" data-ch="02" onclick="showCh('02');return false;"><span class="num">02</span><span>Modelos y mensajes</span></a></li>
+      <li><a href="#" data-ch="03" onclick="showCh('03');return false;"><span class="num">03</span><span>Tools</span></a></li>
+      <li><a href="#" data-ch="04" onclick="showCh('04');return false;"><span class="num">04</span><span>Prompts de sistema</span></a></li>
+      <li><a href="#" data-ch="05" onclick="showCh('05');return false;"><span class="num">05</span><span>Agentes con create_agent</span></a></li>
+      <li><a href="#" data-ch="06" onclick="showCh('06');return false;"><span class="num">06</span><span>Memoria y estado</span></a></li>
+      <li><a href="#" data-ch="07" onclick="showCh('07');return false;"><span class="num">07</span><span>LangGraph</span></a></li>
+      <li><a href="#" data-ch="08" onclick="showCh('08');return false;"><span class="num">08</span><span>Agentes SQL</span></a></li>
+      <li><a href="#" data-ch="09" onclick="showCh('09');return false;"><span class="num">09</span><span>RAG en agentes</span></a></li>
+      <li><a href="#" data-ch="10" onclick="showCh('10');return false;"><span class="num">10</span><span>Patrones avanzados</span></a></li>
+      <li><a href="#" data-ch="11" onclick="showCh('11');return false;"><span class="num">11</span><span>Seguridad</span></a></li>
+      <li><a href="#" data-ch="12" onclick="showCh('12');return false;"><span class="num">12</span><span>Producción</span></a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="content">
+
+  <!-- INDEX SECTION -->
+  <section class="index-section" id="index-section">
+    <div class="index-hero">
+      <span class="tag">// GUÍA TÉCNICA · PYTHON · 2026</span>
+      <h1>Agentes de IA<br>con <em>LangChain</em>.</h1>
+      <p class="lede">Una referencia técnica para construir agentes en producción. Imports, firmas de funciones, argumentos, ejemplos reutilizables.</p>
+      <div class="meta">LangChain 1.x · LangGraph 1.0.6 · langchain-ollama 1.1.x</div>
+    </div>
+
+    <div class="route-box">
+      <h3>// Ruta rápida para agente SQL</h3>
+      <div class="route">
+        <span class="step">01</span><span class="arrow">→</span>
+        <span class="step">02</span><span class="arrow">→</span>
+        <span class="step">03</span><span class="arrow">→</span>
+        <span class="step">04</span><span class="arrow">→</span>
+        <span class="step">05</span><span class="arrow">→</span>
+        <span class="step">08</span><span class="arrow">→</span>
+        <span class="step">11</span>
+      </div>
+    </div>
+
+    <h2 style="margin-top:40px;">Capítulos</h2>
+    <div class="chapter-grid">
+    <a href="#" class="chapter-card" onclick="showCh('01');return false;">
+      <span class="num">CAP · 01 ✓</span>
+      <h3>Setup y primer contacto</h3>
+      <p>Instalación, primera llamada, verificación de tool calling.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('02');return false;">
+      <span class="num">CAP · 02 ✓</span>
+      <h3>Modelos y mensajes</h3>
+      <p>ChatOllama, mensajes, invoke/stream, bind_tools, structured output.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('03');return false;">
+      <span class="num">CAP · 03 …</span>
+      <h3>Tools</h3>
+      <p>@tool, args_schema, tools async, InjectedState, buenas prácticas.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('04');return false;">
+      <span class="num">CAP · 04 …</span>
+      <h3>Prompts de sistema</h3>
+      <p>Plantillas, few-shot, cookbook de prompts probados.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('05');return false;">
+      <span class="num">CAP · 05 …</span>
+      <h3>Agentes con create_agent</h3>
+      <p>La API actual: firma, parámetros, streaming, migración.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('06');return false;">
+      <span class="num">CAP · 06 …</span>
+      <h3>Memoria y estado</h3>
+      <p>Checkpointers, stores, gestión de contexto largo.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('07');return false;">
+      <span class="num">CAP · 07 …</span>
+      <h3>LangGraph</h3>
+      <p>StateGraph, nodes, edges, Command, Send, subgrafos.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('08');return false;">
+      <span class="num">CAP · 08 …</span>
+      <h3>Agentes SQL</h3>
+      <p>SQLDatabase, tools custom, sqlglot, selección de tablas.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('09');return false;">
+      <span class="num">CAP · 09 …</span>
+      <h3>RAG en agentes</h3>
+      <p>Vectorstores, embeddings, retrievers, splitters.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('10');return false;">
+      <span class="num">CAP · 10 …</span>
+      <h3>Patrones avanzados</h3>
+      <p>Multi-agente, HITL, streaming, routers.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('11');return false;">
+      <span class="num">CAP · 11 …</span>
+      <h3>Seguridad</h3>
+      <p>Threat model, prompt injection, defensas en capas.</p>
+    </a>
+    <a href="#" class="chapter-card" onclick="showCh('12');return false;">
+      <span class="num">CAP · 12 …</span>
+      <h3>Producción</h3>
+      <p>Observabilidad, testing, FastAPI, Docker, despliegue.</p>
+    </a>
+    </div>
+  </section>
+
+  <!-- CHAPTER SECTIONS -->
+  <section class="chapter-section" id="ch-01" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 01</span>
+      <h1>Setup y primer contacto</h1>
+      <p class="lede">Instalación, primera llamada, verificación de tool calling.</p>
+    </header>
+
+<h2 id="requisitos">Requisitos</h2>
+
+<p>Antes de instalar nada, comprueba que tienes estos requisitos mínimos. No se discuten: cualquier versión inferior te va a dar problemas.</p>
+
+<table>
+  <thead><tr><th>Requisito</th><th>Mínimo</th><th>Recomendado</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td>3.10</td><td>3.12</td></tr>
+    <tr><td>pip / uv</td><td>cualquiera reciente</td><td><code>uv</code> (10× más rápido)</td></tr>
+    <tr><td>RAM</td><td>8 GB</td><td>16 GB o más</td></tr>
+    <tr><td>VRAM (opcional pero recomendado)</td><td>6 GB</td><td>12 GB+</td></tr>
+    <tr><td>Disco libre</td><td>20 GB</td><td>40 GB+ (modelos pesan)</td></tr>
+  </tbody>
+</table>
+
+<p>Si vas CPU-only, funciona, pero la latencia será alta (10-30 s por respuesta con modelos de 7B). Con GPU decente, entre 1 y 5 s.</p>
+
+<div class="callout warning">
+  <span class="label">// Python 3.9 no vale</span>
+  LangChain 1.0 <strong>dropeó soporte</strong> de Python 3.9 en octubre de 2025. El mínimo real es 3.10. Si te encuentras <code>ModuleNotFoundError</code> extraños en paquetes nuevos, comprueba la versión de Python antes que cualquier otra cosa.
+</div>
+
+<h2 id="paquetes">Paquetes y versiones</h2>
+
+<p>Estos son los paquetes base de la guía. Están fijados a rangos compatibles; si te encuentras con problemas, empieza por comprobar que cumples estas versiones.</p>
+
+<table>
+  <thead><tr><th>Paquete</th><th>Versión</th><th>Función</th></tr></thead>
+  <tbody>
+    <tr><td><code>langchain</code></td><td><code>&gt;=1.0,&lt;2.0</code></td><td>Framework principal, <code>create_agent</code>.</td></tr>
+    <tr><td><code>langchain-core</code></td><td><code>&gt;=1.0,&lt;2.0</code></td><td>Abstracciones base (mensajes, tools, chat models).</td></tr>
+    <tr><td><code>langchain-ollama</code></td><td><code>&gt;=1.1,&lt;2.0</code></td><td>Integración con Ollama (ChatOllama, OllamaEmbeddings).</td></tr>
+    <tr><td><code>langgraph</code></td><td><code>&gt;=1.0,&lt;2.0</code></td><td>Motor de agentes, StateGraph, checkpointers.</td></tr>
+    <tr><td><code>pydantic</code></td><td><code>&gt;=2.0</code></td><td>Schemas para tools y structured output.</td></tr>
+    <tr><td><code>pydantic-settings</code></td><td><code>&gt;=2.0</code></td><td>Cargar configuración desde <code>.env</code>.</td></tr>
+  </tbody>
+</table>
+
+<p>Opcionales según lo que hagas:</p>
+
+<table>
+  <thead><tr><th>Paquete</th><th>Cuándo usarlo</th></tr></thead>
+  <tbody>
+    <tr><td><code>langchain-community</code></td><td>Integraciones no-core: <code>SQLDatabase</code>, algunos vectorstores, loaders.</td></tr>
+    <tr><td><code>langgraph-checkpoint-sqlite</code></td><td>Persistencia de estado en SQLite.</td></tr>
+    <tr><td><code>langgraph-checkpoint-postgres</code></td><td>Persistencia en Postgres (producción).</td></tr>
+    <tr><td><code>sqlalchemy</code> + driver</td><td>Conectar a tu BD. Para MySQL: <code>pymysql</code> o <code>mysqlclient</code>.</td></tr>
+    <tr><td><code>sqlglot</code></td><td>Validación de queries SQL (capítulo 8).</td></tr>
+    <tr><td><code>chromadb</code></td><td>Vectorstore local simple (capítulo 9).</td></tr>
+  </tbody>
+</table>
+
+<h2 id="instalacion">Instalación</h2>
+
+<p>Con <code>uv</code> (recomendado, es 10× más rápido que pip):</p>
+
+<pre data-lang="bash"><code><span class="cmt"># Crear proyecto</span>
+uv init mi-agente
+cd mi-agente
+
+<span class="cmt"># Crear venv con Python 3.12</span>
+uv venv --python 3.12
+source .venv/bin/activate   <span class="cmt"># Linux/Mac</span>
+<span class="cmt"># .venv\Scripts\activate     # Windows</span>
+
+<span class="cmt"># Dependencias base</span>
+uv pip install langchain langchain-ollama langgraph pydantic pydantic-settings</code></pre>
+
+<p>Con <code>pip</code> clásico:</p>
+
+<pre data-lang="bash"><code>python3.12 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install langchain langchain-ollama langgraph pydantic pydantic-settings</code></pre>
+
+<h3 id="pyproject">pyproject.toml de referencia</h3>
+
+<p>Plantilla mínima para pinchar en tu proyecto. Copia y adapta:</p>
+
+<pre data-lang="toml"><code>[project]
+name = "mi-agente"
+version = "0.1.0"
+description = "Agente de IA con LangChain + Ollama"
+requires-python = ">=3.10"
+dependencies = [
+    "langchain>=1.0,<2.0",
+    "langchain-core>=1.0,<2.0",
+    "langchain-ollama>=1.1,<2.0",
+    "langgraph>=1.0,<2.0",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+sql = [
+    "langchain-community",
+    "sqlalchemy>=2.0",
+    "pymysql",
+    "sqlglot>=26.0",
+]
+rag = [
+    "langchain-community",
+    "chromadb>=0.5",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio",
+    "ruff",
+    "mypy",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"</code></pre>
+
+<p>Instala extras con <code>uv pip install -e ".[sql,dev]"</code>.</p>
+
+<h2 id="ollama-setup">Ollama: setup y modelos</h2>
+
+<p>Ollama es el runtime que sirve el modelo localmente. LangChain habla con él por HTTP.</p>
+
+<pre data-lang="bash"><code><span class="cmt"># Linux / macOS</span>
+curl -fsSL https://ollama.com/install.sh | sh
+
+<span class="cmt"># macOS con Homebrew</span>
+brew install ollama
+
+<span class="cmt"># Windows: descarga el instalador desde ollama.com</span></code></pre>
+
+<p>Al instalar arranca un servicio que escucha en <code>http://localhost:11434</code>. Lo dejas corriendo en background; LangChain se conectará a esa URL.</p>
+
+<h3 id="modelos-recomendados">Modelos recomendados</h3>
+
+<p>Para agentes necesitas modelos con <strong>tool calling nativo</strong>. No todos lo tienen. Estos sí, y funcionan bien con LangChain:</p>
+
+<table>
+  <thead><tr><th>Modelo</th><th>Tamaño</th><th>VRAM aprox (Q4)</th><th>Uso recomendado</th></tr></thead>
+  <tbody>
+    <tr><td><code>qwen2.5:7b-instruct</code></td><td>7B</td><td>~5 GB</td><td>Agentes sencillos, tests.</td></tr>
+    <tr><td><code>qwen2.5:14b-instruct</code></td><td>14B</td><td>~9 GB</td><td><strong>Sweet spot</strong> para agentes de uso general.</td></tr>
+    <tr><td><code>qwen2.5:32b-instruct</code></td><td>32B</td><td>~20 GB</td><td>Agentes con razonamiento complejo.</td></tr>
+    <tr><td><code>qwen2.5-coder:7b</code></td><td>7B</td><td>~5 GB</td><td>Generación de código y SQL.</td></tr>
+    <tr><td><code>qwen2.5-coder:14b</code></td><td>14B</td><td>~9 GB</td><td>Generación de SQL en agentes SQL.</td></tr>
+    <tr><td><code>llama3.1:8b</code></td><td>8B</td><td>~5 GB</td><td>Alternativa a Qwen, tool calling fiable.</td></tr>
+    <tr><td><code>llama3.3:70b</code></td><td>70B</td><td>~42 GB</td><td>Producción con GPU seria.</td></tr>
+    <tr><td><code>mistral-small:latest</code></td><td>22B</td><td>~14 GB</td><td>Alternativa, buena calidad.</td></tr>
+  </tbody>
+</table>
+
+<p>Descarga un modelo con <code>ollama pull</code>:</p>
+
+<pre data-lang="bash"><code><span class="cmt"># Modelo de texto</span>
+ollama pull qwen2.5:14b-instruct
+
+<span class="cmt"># Modelo de embeddings (para RAG, capítulo 9)</span>
+ollama pull nomic-embed-text
+
+<span class="cmt"># Ver modelos descargados</span>
+ollama list
+
+<span class="cmt"># Borrar uno que ya no uses</span>
+ollama rm qwen2.5:7b-instruct</code></pre>
+
+<div class="callout info">
+  <span class="label">// Nomenclatura de modelos</span>
+  El formato es <code>&lt;nombre&gt;:&lt;variante&gt;</code>. La variante suele incluir tamaño (<code>7b</code>, <code>14b</code>), tipo (<code>instruct</code>, <code>chat</code>, <code>coder</code>) y quantización opcional (<code>q4_k_m</code>, <code>q5_k_m</code>). Si no especificas quantización, Ollama elige <code>Q4_K_M</code> por defecto, que es el equilibrio estándar.
+</div>
+
+<h3 id="verificar-ollama">Verificar que Ollama responde</h3>
+
+<p>Antes de tocar Python, comprueba que Ollama funciona:</p>
+
+<pre data-lang="bash"><code><span class="cmt"># Debe devolver JSON con versión</span>
+curl http://localhost:11434/api/version
+
+<span class="cmt"># Probar una generación directa</span>
+curl http://localhost:11434/api/chat -d '{
+  "model": "qwen2.5:14b-instruct",
+  "messages": [{"role": "user", "content": "Di hola en una palabra"}],
+  "stream": false
+}'</code></pre>
+
+<p>Si el segundo comando tarda más de lo esperado, el modelo se está cargando en memoria por primera vez. La segunda llamada va mucho más rápida (queda en caché).</p>
+
+<h2 id="primera-llamada">Primera llamada al modelo</h2>
+
+<p>Mínimo viable para hablar con el modelo desde Python.</p>
+
+<h4>Imports</h4>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_ollama <span class="kw">import</span> ChatOllama
+<span class="kw">from</span> langchain_core.messages <span class="kw">import</span> SystemMessage, HumanMessage</code></pre>
+
+<h4>Referencia de API · ChatOllama</h4>
+
+<div class="api-ref">
+  <div class="api-signature"><span class="fn">ChatOllama</span>(
+  model: <span class="kw">str</span>,
+  base_url: <span class="kw">str</span> = <span class="str">"http://localhost:11434"</span>,
+  temperature: <span class="kw">float</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  num_ctx: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  num_predict: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  top_k: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  top_p: <span class="kw">float</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  seed: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  keep_alive: <span class="kw">str</span> | <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  reasoning: <span class="kw">bool</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+)</div>
+  <dl>
+    <dt>model</dt>
+    <dd>Nombre del modelo tal como aparece en <code>ollama list</code>.</dd>
+    <dt>base_url</dt>
+    <dd>URL de Ollama. Cámbiala si Ollama corre en otra máquina o en Docker.</dd>
+    <dt>temperature</dt>
+    <dd><code>0.0</code> para tareas deterministas (SQL, extracción). <code>0.7</code> para creativo. Default del modelo si no se especifica.</dd>
+    <dt>num_ctx</dt>
+    <dd>Tamaño del context window en tokens. Importante: muchos modelos tienen default bajo (2048-4096). Para agentes sube a <code>8192</code>, <code>16384</code> o más.</dd>
+    <dt>num_predict</dt>
+    <dd>Máximo de tokens a generar. <code>-1</code> = ilimitado. Útil para cortar respuestas largas.</dd>
+    <dt>seed</dt>
+    <dd>Fija semilla para reproducibilidad (útil en tests).</dd>
+    <dt>keep_alive</dt>
+    <dd>Cuánto tiempo mantener el modelo en memoria tras la última request. <code>"5m"</code>, <code>"1h"</code>, <code>-1</code> (siempre), <code>0</code> (descarga tras responder).</dd>
+    <dt>reasoning</dt>
+    <dd>Activa modo thinking en modelos compatibles (Qwen3, DeepSeek-R1). El contenido de reasoning queda en <code>response.additional_kwargs["reasoning_content"]</code>.</dd>
+  </dl>
+</div>
+
+<h4>Llamada básica</h4>
+
+<pre data-lang="python"><code>llm = <span class="fn">ChatOllama</span>(
+    model=<span class="str">"qwen2.5:14b-instruct"</span>,
+    temperature=<span class="num">0</span>,
+    num_ctx=<span class="num">8192</span>,
+)
+
+messages = [
+    <span class="fn">SystemMessage</span>(<span class="str">"Eres un asistente técnico. Responde en español, conciso."</span>),
+    <span class="fn">HumanMessage</span>(<span class="str">"¿Qué es una CTE en SQL?"</span>),
+]
+
+response = llm.<span class="fn">invoke</span>(messages)
+
+<span class="fn">print</span>(response.content)
+<span class="fn">print</span>(response.response_metadata)  <span class="cmt"># info del modelo, tokens, duración</span>
+<span class="fn">print</span>(response.usage_metadata)      <span class="cmt"># input_tokens, output_tokens, total_tokens</span></code></pre>
+
+<p>El objeto devuelto es un <code>AIMessage</code>. Sus atributos clave:</p>
+
+<table>
+  <thead><tr><th>Atributo</th><th>Tipo</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td><code>.content</code></td><td><code>str</code></td><td>Respuesta de texto del modelo.</td></tr>
+    <tr><td><code>.tool_calls</code></td><td><code>list</code></td><td>Si el modelo pidió ejecutar tools. Vacía si no.</td></tr>
+    <tr><td><code>.usage_metadata</code></td><td><code>dict</code></td><td><code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>.</td></tr>
+    <tr><td><code>.response_metadata</code></td><td><code>dict</code></td><td>Info específica del provider: modelo, duración, razones de stop.</td></tr>
+    <tr><td><code>.id</code></td><td><code>str</code></td><td>Identificador único del mensaje.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="streaming">Streaming</h3>
+
+<p>Para UX decente en respuestas largas, siempre stream. Dos formas:</p>
+
+<h4>Stream sincrónico</h4>
+
+<pre data-lang="python"><code><span class="kw">for</span> chunk <span class="kw">in</span> llm.<span class="fn">stream</span>(messages):
+    <span class="fn">print</span>(chunk.content, end=<span class="str">""</span>, flush=<span class="kw">True</span>)</code></pre>
+
+<h4>Stream asíncrono</h4>
+
+<pre data-lang="python"><code><span class="kw">import</span> asyncio
+
+<span class="kw">async def</span> <span class="fn">main</span>():
+    <span class="kw">async for</span> chunk <span class="kw">in</span> llm.<span class="fn">astream</span>(messages):
+        <span class="fn">print</span>(chunk.content, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+
+asyncio.<span class="fn">run</span>(<span class="fn">main</span>())</code></pre>
+
+<p>Cada <code>chunk</code> es un <code>AIMessageChunk</code>. Para reconstruir el mensaje final acumulando chunks:</p>
+
+<pre data-lang="python"><code>full = <span class="kw">None</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> llm.<span class="fn">stream</span>(messages):
+    full = chunk <span class="kw">if</span> full <span class="kw">is None</span> <span class="kw">else</span> full + chunk
+<span class="cmt"># full es ahora un AIMessage completo, equivalente al que devolvería invoke()</span></code></pre>
+
+<h4>Batch</h4>
+
+<p>Para múltiples prompts independientes (paraleliza cuando el backend lo permite):</p>
+
+<pre data-lang="python"><code>prompts = [
+    [<span class="fn">HumanMessage</span>(<span class="str">"Capital de Francia"</span>)],
+    [<span class="fn">HumanMessage</span>(<span class="str">"Capital de España"</span>)],
+    [<span class="fn">HumanMessage</span>(<span class="str">"Capital de Italia"</span>)],
+]
+responses = llm.<span class="fn">batch</span>(prompts)
+<span class="kw">for</span> r <span class="kw">in</span> responses:
+    <span class="fn">print</span>(r.content)</code></pre>
+
+<h2 id="tool-calling-test">Verificar tool calling</h2>
+
+<p>El test <strong>imprescindible</strong> antes de construir cualquier agente. Si esto falla, tu modelo no sirve para agente y no hay prompt que lo arregle. Cambia de modelo y vuelve a probar.</p>
+
+<h4>Imports</h4>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_ollama <span class="kw">import</span> ChatOllama
+<span class="kw">from</span> langchain_core.tools <span class="kw">import</span> tool</code></pre>
+
+<h4>Test mínimo</h4>
+
+<pre data-lang="python"><code><span class="dec">@tool</span>
+<span class="kw">def</span> <span class="fn">get_weather</span>(city: str) -> str:
+    <span class="str">&quot;&quot;&quot;Devuelve el tiempo actual en una ciudad dada.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="str">f"En </span>{city}<span class="str"> hace 22°C y está soleado."</span>
+
+llm = <span class="fn">ChatOllama</span>(model=<span class="str">"qwen2.5:14b-instruct"</span>, temperature=<span class="num">0</span>)
+llm_tools = llm.<span class="fn">bind_tools</span>([get_weather])
+
+response = llm_tools.<span class="fn">invoke</span>(<span class="str">"¿Qué tiempo hace en Madrid?"</span>)
+
+<span class="fn">print</span>(<span class="str">"content:"</span>, response.content)
+<span class="fn">print</span>(<span class="str">"tool_calls:"</span>, response.tool_calls)</code></pre>
+
+<p>Si todo va bien, verás algo así:</p>
+
+<pre data-lang="text"><code>content:
+tool_calls: [{
+    'name': 'get_weather',
+    'args': {'city': 'Madrid'},
+    'id': 'call_xyz123',
+    'type': 'tool_call'
+}]</code></pre>
+
+<p><code>content</code> suele venir vacío porque el modelo ha decidido llamar a la tool en lugar de responder directamente. Eso es lo correcto.</p>
+
+<div class="callout warning">
+  <span class="label">// Señal de alarma</span>
+  <p>Si <code>tool_calls</code> está vacío y en <code>content</code> ves texto libre tipo <em>"Llamaría a get_weather con city=Madrid"</em>, tu modelo <strong>no está haciendo tool calling nativo</strong>. Posibles causas:</p>
+  <ul>
+    <li>El modelo no lo soporta (ej: modelos antiguos, algunas variantes <code>:chat</code> en vez de <code>:instruct</code>).</li>
+    <li>Version de Ollama demasiado antigua — actualiza.</li>
+    <li>Version de <code>langchain-ollama</code> antigua — debe ser ≥ 1.0.</li>
+  </ul>
+  <p>Solución: cambia a uno de los modelos recomendados de la tabla anterior.</p>
+</div>
+
+<h4>Ejecutar la tool que pidió el modelo</h4>
+
+<p>El modelo pide, tú ejecutas, devuelves el resultado. Manualmente (sin agente aún):</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_core.messages <span class="kw">import</span> HumanMessage, ToolMessage
+
+messages = [<span class="fn">HumanMessage</span>(<span class="str">"¿Qué tiempo hace en Madrid?"</span>)]
+
+<span class="cmt"># 1. El modelo decide llamar a la tool</span>
+ai_msg = llm_tools.<span class="fn">invoke</span>(messages)
+messages.<span class="fn">append</span>(ai_msg)
+
+<span class="cmt"># 2. Ejecutas las tools que pidió</span>
+<span class="kw">for</span> tool_call <span class="kw">in</span> ai_msg.tool_calls:
+    selected_tool = {<span class="str">"get_weather"</span>: get_weather}[tool_call[<span class="str">"name"</span>]]
+    result = selected_tool.<span class="fn">invoke</span>(tool_call[<span class="str">"args"</span>])
+    messages.<span class="fn">append</span>(<span class="fn">ToolMessage</span>(content=result, tool_call_id=tool_call[<span class="str">"id"</span>]))
+
+<span class="cmt"># 3. Devuelves el resultado al modelo para que formule respuesta final</span>
+final = llm_tools.<span class="fn">invoke</span>(messages)
+<span class="fn">print</span>(final.content)
+<span class="cmt"># → "En Madrid hace 22°C y está soleado."</span></code></pre>
+
+<p>Esto es en esencia lo que hace un agente, pero en bucle y automáticamente. En el capítulo 5 verás cómo se monta con <code>create_agent</code>.</p>
+
+<h2 id="entorno-variables">Variables de entorno y configuración</h2>
+
+<p>No pongas valores sensibles ni URLs hardcodeadas en el código. Usa un <code>.env</code>:</p>
+
+<pre data-lang="bash"><code><span class="cmt"># .env</span>
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=qwen2.5:14b-instruct
+LOG_LEVEL=INFO
+
+<span class="cmt"># Para agentes SQL (capítulo 8)</span>
+DB_URI=mysql+pymysql://user:pass@host:3306/db
+
+<span class="cmt"># Para observabilidad (capítulo 12)</span>
+LANGSMITH_API_KEY=lsv2_...
+LANGSMITH_TRACING=true
+LANGSMITH_PROJECT=mi-agente</code></pre>
+
+<p>Y en Python, cargar con <code>pydantic-settings</code>:</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> pydantic_settings <span class="kw">import</span> BaseSettings, SettingsConfigDict
+<span class="kw">from</span> pydantic <span class="kw">import</span> SecretStr
+
+<span class="kw">class</span> <span class="cls">Settings</span>(BaseSettings):
+    model_config = <span class="fn">SettingsConfigDict</span>(env_file=<span class="str">".env"</span>, extra=<span class="str">"ignore"</span>)
+
+    ollama_base_url: str = <span class="str">"http://localhost:11434"</span>
+    ollama_model: str = <span class="str">"qwen2.5:14b-instruct"</span>
+    log_level: str = <span class="str">"INFO"</span>
+
+    db_uri: SecretStr | <span class="kw">None</span> = <span class="kw">None</span>
+
+settings = <span class="fn">Settings</span>()
+
+llm = <span class="fn">ChatOllama</span>(
+    model=settings.ollama_model,
+    base_url=settings.ollama_base_url,
+)</code></pre>
+
+<p>Añade <code>.env</code> a <code>.gitignore</code> y commitea un <code>.env.example</code> con valores vacíos para documentar las variables.</p>
+
+<h2 id="gotchas">Gotchas típicos</h2>
+
+<h4>Tool calling vacío en modelos pequeños</h4>
+<p>Modelos &lt; 7B a menudo no hacen tool calling bien aunque lo soporten en teoría. Si necesitas un modelo pequeño por recursos, prueba antes con el eval set.</p>
+
+<h4>Context window por defecto bajo</h4>
+<p>Ollama por defecto usa <code>num_ctx=2048</code> en muchos modelos. Para agentes con historial y schemas SQL te quedas corto enseguida. Sube a <code>8192</code> mínimo, <code>16384</code> si puedes permitirte la VRAM extra.</p>
+
+<h4>Ollama no se conecta desde Docker</h4>
+<p>Si tu app corre en un contenedor y Ollama en el host, <code>localhost</code> dentro del contenedor es otra cosa. Usa <code>http://host.docker.internal:11434</code> en Mac/Windows, o la IP del host en Linux.</p>
+
+<h4>Primera llamada lenta, luego rápida</h4>
+<p>Ollama carga el modelo en memoria la primera vez. Suele tardar 5-30 s según tamaño. Después las llamadas son rápidas mientras el modelo siga "caliente" (<code>keep_alive</code>). No es bug: es cache.</p>
+
+<h4>Error <code>connection refused</code> en tests CI</h4>
+<p>En CI no tienes Ollama. Opciones: mockear <code>ChatOllama</code> (capítulo 12), o arrancar un Ollama en el pipeline con un modelo pequeño (<code>qwen2.5:0.5b</code>) solo para smoke tests.</p>
+
+<h4><code>langchain</code> vs <code>langchain-classic</code></h4>
+<p>LangChain 1.0 partió el código en dos: lo moderno va en <code>langchain</code>, lo legacy (<code>AgentExecutor</code>, algunos parsers antiguos) quedó en <code>langchain-classic</code>. Si un tutorial viejo te dice <code>pip install langchain-classic</code>, no lo necesitas para nada de esta guía.</p>
+
+<h4>Modelos <code>:chat</code> vs <code>:instruct</code></h4>
+<p>Algunos modelos tienen variantes. Para agentes <strong>siempre</strong> la <code>:instruct</code> — está fine-tuneada para seguir instrucciones y hacer tool calling. La variante base (<code>:chat</code> o sin sufijo) puede tener peor calidad en tool calling.</p>
+
+<div class="callout tip">
+  <span class="label">// Checklist del capítulo</span>
+  <ul>
+    <li>☐ Python 3.10+ instalado</li>
+    <li>☐ venv creado y activado</li>
+    <li>☐ <code>langchain</code>, <code>langchain-ollama</code>, <code>langgraph</code> instalados</li>
+    <li>☐ Ollama corriendo (<code>curl http://localhost:11434/api/version</code> responde)</li>
+    <li>☐ Al menos un modelo con tool calling descargado</li>
+    <li>☐ Primera llamada <code>.invoke()</code> funciona</li>
+    <li>☐ Test de tool calling devuelve <code>tool_calls</code> no vacío</li>
+    <li>☐ <code>.env</code> configurado y en <code>.gitignore</code></li>
+  </ul>
+  <p>Si todos están marcados, estás listo para el capítulo 2.</p>
+</div>
+  </section>
+
+  <section class="chapter-section" id="ch-02" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 02</span>
+      <h1>Modelos y mensajes</h1>
+      <p class="lede">ChatOllama, mensajes, invoke/stream, bind_tools, structured output.</p>
+    </header>
+
+<h2 id="overview">Panorama</h2>
+
+<p>Este capítulo cubre la capa más baja con la que vas a interactuar: el modelo y los mensajes. Todo lo que construyas encima — tools, agentes, RAG — pasa por aquí. Si dominas <code>ChatOllama</code> y la API de mensajes, el resto de la guía te resulta natural.</p>
+
+<p>Tres clases que usarás cada día:</p>
+
+<table>
+  <thead><tr><th>Clase</th><th>De dónde</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td><code>ChatOllama</code></td><td><code>langchain_ollama</code></td><td>Hablar con el modelo local.</td></tr>
+    <tr><td>Mensajes (<code>SystemMessage</code>, etc.)</td><td><code>langchain_core.messages</code></td><td>Construir el input y leer el output.</td></tr>
+    <tr><td>Chunks de streaming</td><td><code>langchain_core.messages</code></td><td>Recibir la respuesta token a token.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="imports">Imports base</h2>
+
+<p>Esto es lo que vas a tener copiado al principio de casi cualquier archivo. Cópialo y sigue leyendo.</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_ollama <span class="kw">import</span> ChatOllama
+
+<span class="kw">from</span> langchain_core.messages <span class="kw">import</span> (
+    SystemMessage,
+    HumanMessage,
+    AIMessage,
+    ToolMessage,
+    AIMessageChunk,
+)</code></pre>
+
+<div class="callout info">
+  <span class="label">// Nota: dos rutas de import para mensajes</span>
+  <p>En LangChain 1.0 los mensajes viven en <code>langchain_core.messages</code> (fuente canónica). Verás código que los importa desde <code>langchain.messages</code> — es un alias que también funciona. Usa <code>langchain_core.messages</code> por costumbre; es el módulo estable.</p>
+</div>
+
+<h2 id="chatollama-api">ChatOllama: referencia completa</h2>
+
+<p>Constructor con todos los parámetros que te vas a encontrar. Casi ninguno es obligatorio salvo <code>model</code>.</p>
+
+<div class="api-ref">
+  <div class="api-signature"><span class="fn">ChatOllama</span>(
+  model: <span class="kw">str</span>,
+  base_url: <span class="kw">str</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  temperature: <span class="kw">float</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  num_ctx: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  num_predict: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  top_k: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  top_p: <span class="kw">float</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  seed: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  stop: <span class="kw">list</span>[<span class="kw">str</span>] | <span class="kw">None</span> = <span class="kw">None</span>,
+  repeat_penalty: <span class="kw">float</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  format: <span class="kw">str</span> | <span class="kw">dict</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  keep_alive: <span class="kw">str</span> | <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  reasoning: <span class="kw">bool</span> | <span class="kw">str</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  validate_model_on_init: <span class="kw">bool</span> = <span class="kw">False</span>,
+  num_gpu: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  num_thread: <span class="kw">int</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  client_kwargs: <span class="kw">dict</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+)</div>
+  <dl>
+    <dt>model</dt>
+    <dd>Nombre del modelo en Ollama (<code>"qwen2.5:14b-instruct"</code>). Único obligatorio.</dd>
+    <dt>base_url</dt>
+    <dd>URL del servidor Ollama. Default: <code>http://localhost:11434</code>. Soporta basic auth en la URL: <code>http://user:pass@host:puerto</code>.</dd>
+    <dt>temperature</dt>
+    <dd><code>0.0</code> = determinista. <code>1.0</code> = creativo. Para agentes/SQL casi siempre <code>0</code>.</dd>
+    <dt>num_ctx</dt>
+    <dd>Tokens de context window. <strong>Importante</strong>: el default de Ollama suele ser bajo (2048). Sube a <code>8192</code>, <code>16384</code> o más según necesites.</dd>
+    <dt>num_predict</dt>
+    <dd>Máximo tokens a generar. <code>-1</code> = sin límite. <code>-2</code> = hasta llenar contexto.</dd>
+    <dt>top_k / top_p</dt>
+    <dd>Parámetros de sampling. Rara vez los tocas. Defaults del modelo suelen estar bien.</dd>
+    <dt>seed</dt>
+    <dd>Semilla para reproducibilidad. Útil en tests y debugging.</dd>
+    <dt>stop</dt>
+    <dd>Lista de secuencias que cortan la generación. Ej: <code>["\\nUser:", "\\n\\n"]</code>.</dd>
+    <dt>repeat_penalty</dt>
+    <dd>Penaliza repeticiones. Default <code>1.1</code>. Sube a <code>1.3</code> si ves bucles.</dd>
+    <dt>format</dt>
+    <dd><code>"json"</code> fuerza salida JSON válida. También puede ser un dict con JSON Schema. Para structured output completo, usa <code>with_structured_output()</code> en su lugar (ver abajo).</dd>
+    <dt>keep_alive</dt>
+    <dd>Cuánto mantener el modelo cargado tras la última request. <code>"5m"</code>, <code>"1h"</code>, <code>-1</code> (siempre), <code>0</code> (descargar al terminar).</dd>
+    <dt>reasoning</dt>
+    <dd>Control de modo thinking. <code>True</code> = reasoning separado en <code>additional_kwargs["reasoning_content"]</code>. <code>False</code> = sin reasoning. <code>None</code> = default del modelo. <code>"low"/"medium"/"high"</code> = intensidad (solo <code>gpt-oss</code>). Solo funciona en modelos con thinking.</dd>
+    <dt>validate_model_on_init</dt>
+    <dd>Si <code>True</code>, verifica que el modelo existe en Ollama al instanciar. Útil en desarrollo, quítalo en producción para no añadir latencia de arranque.</dd>
+    <dt>num_gpu</dt>
+    <dd>Número de GPUs a usar. Default auto (en macOS usa 1 para Metal).</dd>
+    <dt>num_thread</dt>
+    <dd>Threads de CPU. Default: núcleos físicos detectados.</dd>
+    <dt>client_kwargs</dt>
+    <dd>Kwargs extra pasados al cliente HTTP (<code>httpx</code>). Para timeouts largos, headers custom, etc.</dd>
+  </dl>
+</div>
+
+<h3 id="configuraciones-tipicas">Configuraciones típicas según el caso de uso</h3>
+
+<h4>Para agentes SQL / extracción / razonamiento estructurado</h4>
+
+<pre data-lang="python"><code>llm = <span class="fn">ChatOllama</span>(
+    model=<span class="str">"qwen2.5:14b-instruct"</span>,
+    temperature=<span class="num">0</span>,              <span class="cmt"># determinista</span>
+    num_ctx=<span class="num">16384</span>,              <span class="cmt"># contexto amplio para schemas y resultados</span>
+    num_predict=<span class="num">2048</span>,           <span class="cmt"># respuestas no excesivamente largas</span>
+    keep_alive=<span class="str">"1h"</span>,            <span class="cmt"># evita recarga entre requests</span>
+)</code></pre>
+
+<h4>Para conversación creativa / redacción</h4>
+
+<pre data-lang="python"><code>llm = <span class="fn">ChatOllama</span>(
+    model=<span class="str">"qwen2.5:14b-instruct"</span>,
+    temperature=<span class="num">0.7</span>,
+    num_ctx=<span class="num">8192</span>,
+    num_predict=<span class="num">-1</span>,             <span class="cmt"># sin cortar</span>
+)</code></pre>
+
+<h4>Para reasoning explícito (chain-of-thought separado)</h4>
+
+<pre data-lang="python"><code>llm = <span class="fn">ChatOllama</span>(
+    model=<span class="str">"deepseek-r1:8b"</span>,
+    temperature=<span class="num">0</span>,
+    reasoning=<span class="kw">True</span>,             <span class="cmt"># reasoning en additional_kwargs</span>
+    num_ctx=<span class="num">16384</span>,
+)
+
+response = llm.<span class="fn">invoke</span>(<span class="str">"¿Cuántas erres tiene 'ferrocarril'?"</span>)
+<span class="fn">print</span>(response.content)
+<span class="fn">print</span>(response.additional_kwargs[<span class="str">"reasoning_content"</span>])</code></pre>
+
+<h4>Para output JSON (sin validación de schema)</h4>
+
+<pre data-lang="python"><code>llm_json = <span class="fn">ChatOllama</span>(
+    model=<span class="str">"qwen2.5:14b-instruct"</span>,
+    temperature=<span class="num">0</span>,
+    format=<span class="str">"json"</span>,               <span class="cmt"># fuerza JSON válido en .content</span>
+)
+
+response = llm_json.<span class="fn">invoke</span>(
+    <span class="str">"Devuelve un JSON con las claves 'nombre' y 'edad' para una persona ejemplo."</span>
+)
+<span class="kw">import</span> json
+data = json.<span class="fn">loads</span>(response.content)</code></pre>
+
+<div class="callout warning">
+  <span class="label">// format vs with_structured_output</span>
+  <p><code>format="json"</code> garantiza JSON parseable, pero no te garantiza que tenga los campos que quieres. Para schema estricto con validación, usa <code>with_structured_output()</code> (ver sección de structured output más abajo).</p>
+</div>
+
+<h2 id="mensajes">API de mensajes</h2>
+
+<p>Toda conversación con el modelo se representa como una lista de mensajes. Cuatro tipos que necesitas conocer.</p>
+
+<h3 id="systemmessage">SystemMessage</h3>
+
+<p>Instrucciones para el modelo. Suele ir primero. Lo pones una vez; no se repite.</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_core.messages <span class="kw">import</span> SystemMessage
+
+system = <span class="fn">SystemMessage</span>(
+    content=<span class="str">"Eres un asistente técnico. Responde en español, conciso."</span>
+)</code></pre>
+
+<h3 id="humanmessage">HumanMessage</h3>
+
+<p>El mensaje del usuario.</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_core.messages <span class="kw">import</span> HumanMessage
+
+user = <span class="fn">HumanMessage</span>(content=<span class="str">"¿Qué es una transacción en una base de datos?"</span>)</code></pre>
+
+<p>Para mensajes multimodales (imágenes), <code>content</code> puede ser una lista:</p>
+
+<pre data-lang="python"><code>user = <span class="fn">HumanMessage</span>(content=[
+    {<span class="str">"type"</span>: <span class="str">"text"</span>, <span class="str">"text"</span>: <span class="str">"¿Qué hay en esta imagen?"</span>},
+    {<span class="str">"type"</span>: <span class="str">"image_url"</span>, <span class="str">"image_url"</span>: <span class="str">f"data:image/jpeg;base64,</span>{img_b64}<span class="str">"</span>},
+])</code></pre>
+
+<h3 id="aimessage">AIMessage</h3>
+
+<p>Respuesta del modelo. Lo devuelves tú como parte del histórico, lo recibes como respuesta. Atributos útiles:</p>
+
+<table>
+  <thead><tr><th>Atributo</th><th>Tipo</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr><td><code>.content</code></td><td><code>str</code></td><td>Texto de la respuesta. Vacío si el modelo ha pedido una tool.</td></tr>
+    <tr><td><code>.tool_calls</code></td><td><code>list[ToolCall]</code></td><td>Tools que el modelo quiere invocar.</td></tr>
+    <tr><td><code>.usage_metadata</code></td><td><code>dict</code></td><td><code>{"input_tokens": ..., "output_tokens": ..., "total_tokens": ...}</code>.</td></tr>
+    <tr><td><code>.response_metadata</code></td><td><code>dict</code></td><td>Metadata del provider: modelo, duración, <code>done_reason</code>.</td></tr>
+    <tr><td><code>.additional_kwargs</code></td><td><code>dict</code></td><td>Extras no estándar. Aquí llega <code>reasoning_content</code>.</td></tr>
+    <tr><td><code>.id</code></td><td><code>str</code></td><td>UUID del mensaje.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="toolmessage">ToolMessage</h3>
+
+<p>El resultado de ejecutar una tool. Se devuelve al modelo para que formule la respuesta final.</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_core.messages <span class="kw">import</span> ToolMessage
+
+tool_result = <span class="fn">ToolMessage</span>(
+    content=<span class="str">"Temperatura: 22°C"</span>,
+    tool_call_id=<span class="str">"call_xyz123"</span>,      <span class="cmt"># debe coincidir con ai_msg.tool_calls[i]["id"]</span>
+    name=<span class="str">"get_weather"</span>,             <span class="cmt"># opcional pero recomendado</span>
+)</code></pre>
+
+<h3 id="constructores-tuple">Atajo: tuplas en lugar de objetos</h3>
+
+<p>LangChain acepta tuplas <code>(role, content)</code> en la lista de mensajes. Es más corto para prototipos:</p>
+
+<pre data-lang="python"><code>messages = [
+    (<span class="str">"system"</span>, <span class="str">"Eres un asistente técnico."</span>),
+    (<span class="str">"human"</span>, <span class="str">"¿Qué es una CTE?"</span>),
+]
+response = llm.<span class="fn">invoke</span>(messages)</code></pre>
+
+<p>Roles soportados: <code>"system"</code>, <code>"human"</code> (o <code>"user"</code>), <code>"ai"</code> (o <code>"assistant"</code>), <code>"tool"</code>. Para código de producción prefiero los objetos porque son explícitos y el editor ayuda con autocompletado.</p>
+
+<h2 id="metodos-invocacion">Métodos de invocación: invoke, stream, batch, async</h2>
+
+<p>Cuatro formas de ejecutar el modelo. Todas las clases Runnable (y <code>ChatOllama</code> lo es) las implementan.</p>
+
+<table>
+  <thead><tr><th>Método</th><th>Sincrónico</th><th>Asíncrono</th><th>Para</th></tr></thead>
+  <tbody>
+    <tr><td>Una respuesta completa</td><td><code>.invoke()</code></td><td><code>.ainvoke()</code></td><td>Una pregunta, una respuesta. Lo más común.</td></tr>
+    <tr><td>Streaming de chunks</td><td><code>.stream()</code></td><td><code>.astream()</code></td><td>UX en tiempo real, respuestas largas.</td></tr>
+    <tr><td>Múltiples prompts</td><td><code>.batch()</code></td><td><code>.abatch()</code></td><td>N preguntas independientes, paraleliza cuando el backend lo permite.</td></tr>
+    <tr><td>Eventos detallados</td><td>—</td><td><code>.astream_events()</code></td><td>Debugging, tracing de cada paso interno.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="invoke">invoke()</h3>
+
+<p>Sincrónico, bloquea hasta que la respuesta está completa.</p>
+
+<pre data-lang="python"><code>response = llm.<span class="fn">invoke</span>([
+    <span class="fn">SystemMessage</span>(<span class="str">"Eres conciso."</span>),
+    <span class="fn">HumanMessage</span>(<span class="str">"Explica qué es un índice B-tree en una frase."</span>),
+])
+<span class="fn">print</span>(response.content)
+<span class="fn">print</span>(response.usage_metadata)</code></pre>
+
+<h3 id="stream">stream()</h3>
+
+<p>Devuelve un iterador de <code>AIMessageChunk</code>. Imprime según llegan los tokens.</p>
+
+<pre data-lang="python"><code><span class="kw">for</span> chunk <span class="kw">in</span> llm.<span class="fn">stream</span>(<span class="str">"Cuéntame la historia de SQL en 3 párrafos"</span>):
+    <span class="fn">print</span>(chunk.content, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+<span class="fn">print</span>()  <span class="cmt"># salto de línea final</span></code></pre>
+
+<h4>Reconstruir el mensaje final desde los chunks</h4>
+
+<p>Los chunks se pueden sumar con <code>+</code> para obtener el <code>AIMessage</code> acumulado:</p>
+
+<pre data-lang="python"><code>full: AIMessageChunk | <span class="kw">None</span> = <span class="kw">None</span>
+<span class="kw">for</span> chunk <span class="kw">in</span> llm.<span class="fn">stream</span>(<span class="str">"..."</span>):
+    <span class="fn">print</span>(chunk.content, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+    full = chunk <span class="kw">if</span> full <span class="kw">is None</span> <span class="kw">else</span> full + chunk
+
+<span class="cmt"># full ahora contiene content, tool_calls, usage_metadata completos</span>
+<span class="fn">print</span>(full.usage_metadata)</code></pre>
+
+<h3 id="batch">batch()</h3>
+
+<p>Lista de prompts independientes. Útil para procesamiento offline, evaluación, tareas de extracción masiva.</p>
+
+<pre data-lang="python"><code>prompts = [
+    <span class="str">"Capital de Francia"</span>,
+    <span class="str">"Capital de Alemania"</span>,
+    <span class="str">"Capital de Italia"</span>,
+]
+responses = llm.<span class="fn">batch</span>(prompts, config={<span class="str">"max_concurrency"</span>: <span class="num">3</span>})
+
+<span class="kw">for</span> r <span class="kw">in</span> responses:
+    <span class="fn">print</span>(r.content)</code></pre>
+
+<div class="callout info">
+  <span class="label">// Concurrencia real con Ollama</span>
+  <p>Ollama procesa requests en paralelo solo si lanzas múltiples instancias (<code>OLLAMA_NUM_PARALLEL</code>). Con una sola, <code>batch()</code> ejecuta secuencialmente. Para throughput real de batching masivo, plantéate <code>vLLM</code> en vez de Ollama.</p>
+</div>
+
+<h3 id="async">ainvoke / astream / abatch</h3>
+
+<p>Versiones asíncronas. Imprescindibles en FastAPI, scripts concurrentes, pipelines async.</p>
+
+<pre data-lang="python"><code><span class="kw">import</span> asyncio
+
+<span class="kw">async def</span> <span class="fn">main</span>():
+    <span class="cmt"># Versión async de invoke</span>
+    r = <span class="kw">await</span> llm.<span class="fn">ainvoke</span>(<span class="str">"hola"</span>)
+    <span class="fn">print</span>(r.content)
+
+    <span class="cmt"># Versión async de stream</span>
+    <span class="kw">async for</span> chunk <span class="kw">in</span> llm.<span class="fn">astream</span>(<span class="str">"cuenta hasta 5"</span>):
+        <span class="fn">print</span>(chunk.content, end=<span class="str">""</span>, flush=<span class="kw">True</span>)
+
+asyncio.<span class="fn">run</span>(<span class="fn">main</span>())</code></pre>
+
+<h3 id="astream-events">astream_events()</h3>
+
+<p>Stream de eventos internos. Lo vas a usar poco directamente — lo usan los agentes por dentro — pero es útil para debugging y para saber qué está pasando.</p>
+
+<pre data-lang="python"><code><span class="kw">async for</span> event <span class="kw">in</span> llm.<span class="fn">astream_events</span>(<span class="str">"hola"</span>, version=<span class="str">"v2"</span>):
+    <span class="fn">print</span>(event[<span class="str">"event"</span>], event.<span class="fn">get</span>(<span class="str">"name"</span>))</code></pre>
+
+<p>Eventos típicos: <code>on_chat_model_start</code>, <code>on_chat_model_stream</code>, <code>on_chat_model_end</code>. En agentes añades <code>on_tool_start</code>, <code>on_tool_end</code>.</p>
+
+<h2 id="bind-tools">bind_tools(): vincular tools al modelo</h2>
+
+<p>Para que el modelo pueda decidir llamar a tus funciones, las vinculas con <code>bind_tools()</code>. Devuelve un nuevo modelo configurado.</p>
+
+<div class="api-ref">
+  <div class="api-signature"><span class="kw">llm</span>.<span class="fn">bind_tools</span>(
+  tools: <span class="kw">list</span>,
+  *,
+  tool_choice: <span class="kw">str</span> | <span class="kw">dict</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+  **kwargs,
+) -> Runnable</div>
+  <dl>
+    <dt>tools</dt>
+    <dd>Lista de funciones decoradas con <code>@tool</code>, <code>BaseTool</code>, o Pydantic models.</dd>
+    <dt>tool_choice</dt>
+    <dd>Controla elección: <code>"auto"</code> (default, el modelo decide), <code>"any"</code> o <code>"required"</code> (debe llamar a alguna), <code>"none"</code> (ninguna), o el nombre de una tool específica.</dd>
+  </dl>
+</div>
+
+<h4>Uso básico</h4>
+
+<pre data-lang="python"><code><span class="kw">from</span> langchain_core.tools <span class="kw">import</span> tool
+
+<span class="dec">@tool</span>
+<span class="kw">def</span> <span class="fn">add</span>(a: int, b: int) -> int:
+    <span class="str">&quot;&quot;&quot;Suma dos enteros.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a + b
+
+<span class="dec">@tool</span>
+<span class="kw">def</span> <span class="fn">multiply</span>(a: int, b: int) -> int:
+    <span class="str">&quot;&quot;&quot;Multiplica dos enteros.&quot;&quot;&quot;</span>
+    <span class="kw">return</span> a * b
+
+llm_tools = llm.<span class="fn">bind_tools</span>([add, multiply])
+
+response = llm_tools.<span class="fn">invoke</span>(<span class="str">"¿Cuánto es 3 más 5?"</span>)
+
+<span class="fn">print</span>(response.tool_calls)
+<span class="cmt"># [{'name': 'add', 'args': {'a': 3, 'b': 5}, 'id': 'call_...', 'type': 'tool_call'}]</span></code></pre>
+
+<h4>Forzar uso de una tool específica</h4>
+
+<pre data-lang="python"><code><span class="cmt"># El modelo obligatoriamente llamará a 'multiply', no a otras</span>
+llm_forzado = llm.<span class="fn">bind_tools</span>([add, multiply], tool_choice=<span class="str">"multiply"</span>)
+response = llm_forzado.<span class="fn">invoke</span>(<span class="str">"Dame 6 y 7"</span>)</code></pre>
+
+<h4>Estructura de un ToolCall</h4>
+
+<p>Cada elemento de <code>response.tool_calls</code> es un dict con esta forma:</p>
+
+<pre data-lang="python"><code>{
+    <span class="str">"name"</span>: <span class="str">"add"</span>,                    <span class="cmt"># nombre de la tool</span>
+    <span class="str">"args"</span>: {<span class="str">"a"</span>: <span class="num">3</span>, <span class="str">"b"</span>: <span class="num">5</span>},           <span class="cmt"># argumentos parseados</span>
+    <span class="str">"id"</span>: <span class="str">"call_abc123"</span>,             <span class="cmt"># id único; lo necesitas para ToolMessage</span>
+    <span class="str">"type"</span>: <span class="str">"tool_call"</span>,
+}</code></pre>
+
+<h2 id="structured-output">Structured output: with_structured_output()</h2>
+
+<p>Cuando necesitas que la respuesta cumpla un schema concreto (Pydantic model, TypedDict, JSON Schema), usas <code>with_structured_output()</code>. Es preferible a parsear manualmente el texto.</p>
+
+<div class="api-ref">
+  <div class="api-signature"><span class="kw">llm</span>.<span class="fn">with_structured_output</span>(
+  schema: <span class="kw">type</span>[BaseModel] | <span class="kw">dict</span> | <span class="kw">type</span>[TypedDict],
+  *,
+  method: <span class="kw">str</span> = <span class="str">"function_calling"</span>,
+  include_raw: <span class="kw">bool</span> = <span class="kw">False</span>,
+) -> Runnable</div>
+  <dl>
+    <dt>schema</dt>
+    <dd>Pydantic BaseModel (lo más común), un TypedDict, o un dict con JSON Schema.</dd>
+    <dt>method</dt>
+    <dd><code>"function_calling"</code> (default, usa tool calling bajo el capó). <code>"json_mode"</code> (JSON libre, sin schema validado en el provider). <code>"json_schema"</code> si el modelo lo soporta.</dd>
+    <dt>include_raw</dt>
+    <dd>Si <code>True</code>, devuelve <code>{"raw": AIMessage, "parsed": Schema, "parsing_error": ...}</code> en vez del objeto parseado directo.</dd>
+  </dl>
+</div>
+
+<h4>Ejemplo con Pydantic</h4>
+
+<pre data-lang="python"><code><span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel, Field
+
+<span class="kw">class</span> <span class="cls">PersonaExtraida</span>(BaseModel):
+    <span class="str">&quot;&quot;&quot;Datos de una persona extraídos del texto.&quot;&quot;&quot;</span>
+    nombre: str = <span class="fn">Field</span>(description=<span class="str">"Nombre completo"</span>)
+    edad: int | <span class="kw">None</span> = <span class="fn">Field</span>(<span class="kw">None</span>, description=<span class="str">"Edad en años, si se menciona"</span>)
+    profesion: str | <span class="kw">None</span> = <span class="fn">Field</span>(<span class="kw">None</span>, description=<span class="str">"Profesión o rol"</span>)
+
+llm_struct = llm.<span class="fn">with_structured_output</span>(PersonaExtraida)
+
+result = llm_struct.<span class="fn">invoke</span>(
+    <span class="str">"María tiene 34 años y trabaja como ingeniera de datos."</span>
+)
+
+<span class="fn">print</span>(<span class="kw">type</span>(result))       <span class="cmt"># &lt;class 'PersonaExtraida'&gt;</span>
+<span class="fn">print</span>(result.nombre)       <span class="cmt"># 'María'</span>
+<span class="fn">print</span>(result.edad)         <span class="cmt"># 34</span>
+<span class="fn">print</span>(result.profesion)    <span class="cmt"># 'ingeniera de datos'</span></code></pre>
+
+<h4>Ejemplo con include_raw (producción)</h4>
+
+<p>En producción quieres saber si el parseo falló y por qué. Úsalo con <code>include_raw=True</code>:</p>
+
+<pre data-lang="python"><code>llm_struct = llm.<span class="fn">with_structured_output</span>(PersonaExtraida, include_raw=<span class="kw">True</span>)
+
+result = llm_struct.<span class="fn">invoke</span>(<span class="str">"..."</span>)
+
+<span class="kw">if</span> result[<span class="str">"parsing_error"</span>]:
+    logger.<span class="fn">error</span>(<span class="str">f"Parse failed: </span>{result[<span class="str">'parsing_error'</span>]}<span class="str">"</span>)
+    logger.<span class="fn">error</span>(<span class="str">f"Raw: </span>{result[<span class="str">'raw'</span>].content}<span class="str">"</span>)
+    <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">"Bad output"</span>)
+
+persona = result[<span class="str">"parsed"</span>]</code></pre>
+
+<h4>Ejemplo con TypedDict (más ligero, sin validación)</h4>
+
+<pre data-lang="python"><code><span class="kw">from</span> typing_extensions <span class="kw">import</span> TypedDict, Annotated
+
+<span class="kw">class</span> <span class="cls">ResumenTexto</span>(TypedDict):
+    <span class="str">&quot;&quot;&quot;Resumen estructurado de un texto.&quot;&quot;&quot;</span>
+    titulo: Annotated[str, <span class="str">"Título en 6 palabras o menos"</span>]
+    temas: Annotated[list[str], <span class="str">"Lista de temas principales"</span>]
+    tono: Annotated[str, <span class="str">"Tono: formal, informal, técnico, narrativo"</span>]
+
+llm_struct = llm.<span class="fn">with_structured_output</span>(ResumenTexto)
+result = llm_struct.<span class="fn">invoke</span>(<span class="str">"El texto a resumir..."</span>)
+<span class="fn">print</span>(result[<span class="str">"titulo"</span>])</code></pre>
+
+<div class="callout tip">
+  <span class="label">// Cuándo cada uno</span>
+  <ul>
+    <li><strong>Pydantic</strong> — producción, validación estricta, tipos complejos, valores por defecto.</li>
+    <li><strong>TypedDict</strong> — más ligero, tipado sin validación runtime. Bueno para prototipos.</li>
+    <li><strong>Dict con JSON Schema</strong> — cuando el schema viene de fuera (ej: API externa).</li>
+    <li><strong><code>format="json"</code> solo</strong> — JSON libre sin schema, el modelo inventa las claves.</li>
+  </ul>
+</div>
+
+<h2 id="invocation-kwargs">Parámetros por invocación</h2>
+
+<p>Los parámetros del constructor se pueden sobrescribir en cada llamada. Útil para variar temperature según la pregunta, cambiar <code>num_predict</code> por request, etc.</p>
+
+<pre data-lang="python"><code>llm = <span class="fn">ChatOllama</span>(model=<span class="str">"qwen2.5:14b-instruct"</span>, temperature=<span class="num">0</span>)
+
+<span class="cmt"># Una llamada puntual con creatividad</span>
+respuesta_creativa = llm.<span class="fn">invoke</span>(
+    <span class="str">"Inventa un nombre de proyecto"</span>,
+    temperature=<span class="num">0.9</span>,
+    num_predict=<span class="num">50</span>,
+)</code></pre>
+
+<p>Otra forma con <code>with_config()</code> o <code>bind()</code> cuando quieres crear una variante reutilizable:</p>
+
+<pre data-lang="python"><code>llm_creativo = llm.<span class="fn">bind</span>(temperature=<span class="num">0.9</span>)
+llm_preciso = llm.<span class="fn">bind</span>(temperature=<span class="num">0</span>, num_predict=<span class="num">100</span>)
+
+<span class="cmt"># Cada uno se invoca con su config ya aplicada</span>
+llm_creativo.<span class="fn">invoke</span>(<span class="str">"..."</span>)
+llm_preciso.<span class="fn">invoke</span>(<span class="str">"..."</span>)</code></pre>
+
+<h2 id="patterns">Patrones reutilizables</h2>
+
+<h3 id="factory">Factory de modelos</h3>
+
+<p>En un proyecto serio quieres centralizar la configuración de modelos. Una función factory que devuelve el modelo configurado:</p>
+
+<pre data-lang="python"><code><span class="cmt"># src/llm.py</span>
+<span class="kw">from</span> functools <span class="kw">import</span> lru_cache
+<span class="kw">from</span> langchain_ollama <span class="kw">import</span> ChatOllama
+
+<span class="dec">@lru_cache</span>(maxsize=<span class="num">4</span>)
+<span class="kw">def</span> <span class="fn">get_llm</span>(
+    model: str = <span class="str">"qwen2.5:14b-instruct"</span>,
+    temperature: float = <span class="num">0.0</span>,
+    num_ctx: int = <span class="num">16384</span>,
+) -> ChatOllama:
+    <span class="str">&quot;&quot;&quot;Devuelve una instancia de ChatOllama (cacheada por parámetros).&quot;&quot;&quot;</span>
+    <span class="kw">return</span> <span class="fn">ChatOllama</span>(
+        model=model,
+        temperature=temperature,
+        num_ctx=num_ctx,
+        base_url=settings.ollama_base_url,
+        keep_alive=<span class="str">"30m"</span>,
+    )
+
+<span class="cmt"># Uso</span>
+llm = <span class="fn">get_llm</span>()
+llm_creativo = <span class="fn">get_llm</span>(temperature=<span class="num">0.7</span>)</code></pre>
+
+<h3 id="stream-sse">Stream en FastAPI (SSE)</h3>
+
+<p>Patrón habitual para exponer streaming del modelo por HTTP:</p>
+
+<pre data-lang="python"><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">from</span> fastapi.responses <span class="kw">import</span> StreamingResponse
+<span class="kw">from</span> langchain_core.messages <span class="kw">import</span> HumanMessage
+
+app = <span class="fn">FastAPI</span>()
+
+<span class="dec">@app.get</span>(<span class="str">"/chat"</span>)
+<span class="kw">async def</span> <span class="fn">chat</span>(q: str):
+    <span class="kw">async def</span> <span class="fn">event_stream</span>():
+        <span class="kw">async for</span> chunk <span class="kw">in</span> llm.<span class="fn">astream</span>([<span class="fn">HumanMessage</span>(content=q)]):
+            <span class="kw">if</span> chunk.content:
+                <span class="kw">yield</span> <span class="str">f"data: </span>{chunk.content}<span class="str">\n\n"</span>
+        <span class="kw">yield</span> <span class="str">"data: [DONE]\n\n"</span>
+
+    <span class="kw">return</span> <span class="fn">StreamingResponse</span>(<span class="fn">event_stream</span>(), media_type=<span class="str">"text/event-stream"</span>)</code></pre>
+
+<h3 id="retry-fallback">Retry y fallback a otro modelo</h3>
+
+<p>Cuando un modelo falla o da output malformado, puedes hacer fallback a otro:</p>
+
+<pre data-lang="python"><code>llm_rapido = <span class="fn">ChatOllama</span>(model=<span class="str">"qwen2.5:7b-instruct"</span>)
+llm_robusto = <span class="fn">ChatOllama</span>(model=<span class="str">"qwen2.5:32b-instruct"</span>)
+
+<span class="cmt"># Si el rápido falla o lanza excepción, cae al robusto</span>
+llm_con_fallback = llm_rapido.<span class="fn">with_fallbacks</span>([llm_robusto])
+
+<span class="cmt"># Reintentos automáticos ante errores transitorios</span>
+llm_con_retry = llm_rapido.<span class="fn">with_retry</span>(
+    stop_after_attempt=<span class="num">3</span>,
+    wait_exponential_jitter=<span class="kw">True</span>,
+)</code></pre>
+
+<h2 id="gotchas">Gotchas típicos</h2>
+
+<h4>tool_calls vacío pero content con JSON</h4>
+<p>Si ves que el modelo devuelve JSON en <code>.content</code> en vez de en <code>.tool_calls</code>, el modelo está "simulando" tool calling sin hacerlo nativo. Causas: modelo sin soporte real, versión vieja de Ollama, modelo base en vez de instruct. Solución: cambiar de modelo (ver tabla del capítulo 1).</p>
+
+<h4>Respuesta truncada</h4>
+<p>Si la respuesta termina en mitad de frase, mira <code>response.response_metadata["done_reason"]</code>. Si es <code>"length"</code>, el límite de <code>num_predict</code> se alcanzó. Sube el valor o pon <code>num_predict=-1</code>.</p>
+
+<h4>Contexto insuficiente</h4>
+<p>Si en historiales largos el modelo "olvida" el principio, probablemente el histórico se está truncando en el lado de Ollama porque <code>num_ctx</code> es bajo. Sube a 16384 o 32768. OJO: esto consume más VRAM.</p>
+
+<h4>Reasoning contamina la respuesta</h4>
+<p>Con modelos thinking (<code>deepseek-r1</code>, <code>qwen3</code>) sin <code>reasoning=True</code>, el razonamiento aparece en <code>.content</code> entre tags <code>&lt;think&gt;...&lt;/think&gt;</code>. Para separarlo, usa <code>reasoning=True</code>.</p>
+
+<h4>Diferencias entre .content en streaming y final</h4>
+<p>Cada <code>chunk.content</code> es parcial. Si quieres acumular, suma los chunks (<code>full = full + chunk</code>). No concatenes strings a pelo — pierdes metadata y tool_calls.</p>
+
+<h4>with_structured_output lanza excepción</h4>
+<p>Si el modelo genera JSON malformado o con campos que no cuadran con el schema, se lanza <code>OutputParserException</code>. En producción, usa siempre <code>include_raw=True</code> y maneja el error.</p>
+
+<h4>base_url con protocolo ausente</h4>
+<p>Antes fallaba si pasabas <code>"localhost:11434"</code> sin <code>http://</code>. Desde <code>langchain-ollama 1.1.0</code> se acepta scheme-less, pero es buena práctica ser explícito.</p>
+
+<h4>OllamaLLM vs ChatOllama</h4>
+<p>El paquete exporta dos: <code>OllamaLLM</code> (completion clásico, una sola cadena) y <code>ChatOllama</code> (chat con roles, el que usas). Para agentes y cualquier cosa moderna, siempre <code>ChatOllama</code>. <code>OllamaLLM</code> es legacy.</p>
+
+<div class="callout tip">
+  <span class="label">// Checklist de dominio del capítulo</span>
+  <ul>
+    <li>☐ Sé instanciar <code>ChatOllama</code> con los parámetros típicos.</li>
+    <li>☐ Conozco los cuatro tipos de mensaje y sus atributos.</li>
+    <li>☐ Uso <code>.invoke()</code>, <code>.stream()</code>, y sus versiones async.</li>
+    <li>☐ Sé enlazar tools con <code>bind_tools()</code> y leer <code>response.tool_calls</code>.</li>
+    <li>☐ Sé forzar structured output con <code>with_structured_output()</code>.</li>
+    <li>☐ Conozco <code>with_fallbacks</code> y <code>with_retry</code> para robustez.</li>
+  </ul>
+</div>
+  </section>
+
+  <section class="chapter-section" id="ch-03" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 03</span>
+      <h1>Tools</h1>
+      <p class="lede">@tool, args_schema, tools async, InjectedState, buenas prácticas.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Decorador @tool, firma y argumentos</li><li>args_schema con Pydantic</li><li>Tools async</li><li>InjectedState, InjectedStore, InjectedToolCallId</li><li>StructuredTool.from_function</li><li>Buenas prácticas: nombres, docstrings, tipos de retorno</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-04" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 04</span>
+      <h1>Prompts de sistema</h1>
+      <p class="lede">Plantillas, few-shot, cookbook de prompts probados.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Anatomía de un prompt de sistema</li><li>ChatPromptTemplate y MessagesPlaceholder</li><li>Few-shot con FewShotChatMessagePromptTemplate</li><li>Cookbook: 10+ prompts probados</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-05" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 05</span>
+      <h1>Agentes con create_agent</h1>
+      <p class="lede">La API actual: firma, parámetros, streaming, migración.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>create_agent — firma completa</li><li>Parámetros: tools, model, system_prompt, response_format, checkpointer, middleware</li><li>Invocación y streaming</li><li>Migración desde AgentExecutor y create_react_agent</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-06" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 06</span>
+      <h1>Memoria y estado</h1>
+      <p class="lede">Checkpointers, stores, gestión de contexto largo.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Checkpointers: InMemory, SQLite, Postgres</li><li>thread_id y persistencia</li><li>Stores y long-term memory</li><li>SummarizationMiddleware</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-07" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 07</span>
+      <h1>LangGraph</h1>
+      <p class="lede">StateGraph, nodes, edges, Command, Send, subgrafos.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>StateGraph, nodos, aristas</li><li>Reducers, add_messages</li><li>Conditional edges</li><li>Command y Send</li><li>Subgrafos</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-08" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 08</span>
+      <h1>Agentes SQL</h1>
+      <p class="lede">SQLDatabase, tools custom, sqlglot, selección de tablas.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>SQLDatabase — argumentos completos</li><li>Las 4 tools canónicas</li><li>Validación con sqlglot</li><li>Selección de tablas: whitelist, vistas, retrieval</li><li>Plantilla completa reutilizable</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-09" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 09</span>
+      <h1>RAG en agentes</h1>
+      <p class="lede">Vectorstores, embeddings, retrievers, splitters.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Vectorstores locales: Chroma, FAISS</li><li>OllamaEmbeddings</li><li>Document loaders y splitters</li><li>Retriever como tool</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-10" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 10</span>
+      <h1>Patrones avanzados</h1>
+      <p class="lede">Multi-agente, HITL, streaming, routers.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Multi-agente con supervisor</li><li>Human-in-the-loop con interrupt</li><li>Streaming: stream_mode en detalle</li><li>Router pattern</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-11" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 11</span>
+      <h1>Seguridad</h1>
+      <p class="lede">Threat model, prompt injection, defensas en capas.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Threat model</li><li>Prompt injection directo e indirecto</li><li>SQL injection vía LLM</li><li>Defensas en capas</li><li>Secrets y sandboxing</li></ul>
+  </section>
+
+  <section class="chapter-section" id="ch-12" style="display:none;">
+    <header class="page-header">
+      <span class="cap-num">Capítulo 12</span>
+      <h1>Producción</h1>
+      <p class="lede">Observabilidad, testing, FastAPI, Docker, despliegue.</p>
+    </header>
+
+<div class="callout info" style="margin-top: 40px;">
+  <span class="label">// En preparación</span>
+  <p>Este capítulo está planificado pero todavía no redactado. Contenido previsto:</p>
+</div>
+<ul><li>Logging estructurado</li><li>LangSmith, Langfuse</li><li>Testing con pytest</li><li>FastAPI + Docker</li><li>Healthchecks</li></ul>
+  </section>
+
+</main>
+
+</div>
+
+<script>
+function showCh(num) {
+  document.getElementById('index-section').style.display = 'none';
+  document.querySelectorAll('.chapter-section').forEach(s => s.style.display = 'none');
+  const el = document.getElementById('ch-' + num);
+  if (el) { el.style.display = 'block'; }
+
+  document.querySelectorAll('.sidebar a[data-ch]').forEach(a => a.classList.remove('active'));
+  const link = document.querySelector('.sidebar a[data-ch="' + num + '"]');
+  if (link) { link.classList.add('active'); }
+
+  window.scrollTo(0, 0);
+  document.querySelector('.sidebar').classList.remove('open');
+}
+
+function showIndex() {
+  document.querySelectorAll('.chapter-section').forEach(s => s.style.display = 'none');
+  document.getElementById('index-section').style.display = 'block';
+  document.querySelectorAll('.sidebar a[data-ch]').forEach(a => a.classList.remove('active'));
+  window.scrollTo(0, 0);
+  document.querySelector('.sidebar').classList.remove('open');
+}
+</script>
+
+</body>
+</html>
